@@ -1,10 +1,11 @@
 import { Outlet } from 'react-router';
+import { CharactersList } from '../components/characters-list/CharactersList';
 
 export function CharactersPage() {
   return (
-    <>
-      <h1>Characters Page</h1>
+    <div>
+      <CharactersList />
       <Outlet />
-    </>
+    </div>
   );
 }
