@@ -5,6 +5,13 @@ interface CharacterLocation {
   url: string;
 }
 
+interface ResponceInfo {
+  count: number;
+  page: number;
+  next: string | null;
+  prev: string | null;
+}
+
 export interface Character {
   id: number;
   name: string;
@@ -18,4 +25,9 @@ export interface Character {
   episode: string[];
   url: string;
   created: string;
+}
+
+export interface CharacterResponse {
+  info: ResponceInfo;
+  results: Character[];
 }

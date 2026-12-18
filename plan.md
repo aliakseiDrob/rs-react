@@ -12,12 +12,12 @@
 | URL schema   | List: `/characters?page=2&search=rick` · Detail: `/characters/:id?page=2&search=rick` (child route rendered via `Outlet`) |
 | Page default | `?page=1` is always present, including the first load                                                                     |
 | Search       | `?search=...`; changing search resets `page` to `1`                                                                       |
+| API          | Rick & Morty API (`https://rickandmortyapi.com/api`) — key-free, paginated, detail endpoint                               |
 
 ## Open decisions (gates)
 
 | Decision                                                       | Needed before | Reading                        |
 | -------------------------------------------------------------- | ------------- | ------------------------------ |
-| API choice — Rick & Morty or another key-free paginated API    | Phase 2       | API docs; `docs/TASK.md`       |
 | Unit-testing strategy — what to test, how to mock the network  | Phase 7       | Vitest · React Testing Library |
 | E2E scope & structure — which journeys, page objects vs inline | Phase 8       | Playwright docs                |
 | Deploy host + SPA fallback                                     | Phase 9       | host docs                      |
@@ -28,8 +28,8 @@
 
 **Goal:** know the starter is green before changing anything.
 
-- [ ] `pnpm install`
-- [ ] Run `pnpm dev`, `pnpm test`, `pnpm lint`, `pnpm format`, `pnpm build`
+- [x] `pnpm install`
+- [x] Run `pnpm dev`, `pnpm test`, `pnpm lint`, `pnpm format`, `pnpm build`
 - [ ] Skim `docs/TASK.md` feature list and note the point values
 
 **Done when:** all commands pass (or any pre-existing failure is noted).
@@ -39,13 +39,13 @@
 
 **Goal:** URL-driven navigation with a shared layout.
 
-- [ ] Install React Router (data mode) following the official installation page
-- [ ] Create the router with `createBrowserRouter`: layout route (nav + `Outlet`), list route
+- [x] Install React Router (data mode) following the official installation page
+- [x] Create the router with `createBrowserRouter`: layout route (nav + `Outlet`), list route
       `/characters`, detail child `:id`, About, catch-all 404
-- [ ] Placeholder page components
-- [ ] Render `<RouterProvider />` in `main.tsx`
-- [ ] Nav links with `NavLink`; make `/` land on the list (redirect or index route — your call)
-- [ ] Commit
+- [x] Placeholder page components
+- [x] Render `<RouterProvider />` in `main.tsx`
+- [x] Nav links with `NavLink`; make `/` land on the list (redirect or index route — your call)
+- [x] Commit
 
 **Reading:** `docs/router.md` → _Getting Started_, RouterProvider, Outlet, Link/NavLink, Navigate.
 **Done when:** nav clicks change the URL, the layout persists, unknown routes show the 404 placeholder,
@@ -57,9 +57,11 @@ back/forward works.
 
 - [ ] Confirm the API and read its pagination/search/detail docs
 - [ ] Define explicit TS types for the response (`Character`, `Info`, `CharacterResponse`) — no `any`
+- [ ] API client module for the list fetch (`src/api/characters.ts`)
 - [ ] List route `loader`: read `page`/`search` from `request.url`, fetch, return typed data
       (the API's query parameter may differ — e.g. Rick & Morty uses `name`)
 - [ ] Handle the API's "no results" response as an empty state, not a crash
+- [ ] `errorElement` + `RouteError` for list errors
 - [ ] List page: `useLoaderData`, render cards, pagination controls from `info.pages`
 - [ ] Page changes update `?page=N` via `useSearchParams`
 - [ ] First load without params normalises to `?page=1` (per the task FAQ) — decide where that happens
@@ -174,16 +176,75 @@ the thresholds.
 
 **~21–30 hours**, spread over sessions. The estimates include reading and debugging; adjust them as we go.
 
-## Component sketch — fill in before Phase 1
+## Component sketch
 
-Starting from the routes you chose, sketch which components exist, which hold local state, which get
-data from loaders, and where loading/error/empty UI lives. We will review it together before any feature
-code.
+> Draft v1 (student), reviewed before Phase 1. Open questions at the end of this section.
 
-- Layout: …
-- List route: …
-- Detail route: …
-- Shared pieces (cards, pagination, search, states): …
+### 1. Routes → what's on screen
+
+- `/` — **RootLayout**: shared header with the About link and an `<Outlet />` for
+  `/characters`, `/about`, `*`.
+- `/characters?page=2&search=rick` — **layout + list**: `CharactersPage` renders the search input, the
+  card grid, pagination, and a nested `<Outlet />` for the selected character.
+- `/characters/42?page=2&search=rick` — **leaf**: `CharacterDetailPage` inside the `/characters`
+  `<Outlet />`; the filtered list stays on the left and the detail shows on the right, with a
+  "Back to list" link that keeps `?page=2&search=rick`.
+- `/about` — **leaf**: `AboutPage` inside the root `<Outlet />`.
+- `*` (unknown URL) — **leaf**: `NotFoundPage` inside the root `<Outlet />`, with a link to
+  `/characters`.
+
+### 2. Components
+
+- `RootLayout` — shell (header, links, `<Outlet />`); props: none.
+- `CharactersPage` — list screen with search, card grid, pagination, `<Outlet />`; props: none (reads
+  data with `useLoaderData()`).
+- `SearchBox` — search input with delayed URL updates (debounce); props: `initialValue`,
+  `onSearchChange`.
+- `Pagination` — Previous/Next buttons and the current page; props: `page`, `totalPages`,
+  `onPageChange`.
+- `CharacterDetailPage` — portrait, status, species, location; props: none (reads data with
+  `useLoaderData()`).
+- `RouteError` — error block for `errorElement`; props: none (reads the error with `useRouteError()`).
+- `AboutPage` — app description; props: none.
+- `NotFoundPage` — 404 screen; props: none.
+- A character card can stay as inline markup inside `CharactersPage` instead of a separate component.
+
+### 3. Data and loading
+
+- `/characters` (`charactersLoader`): reads `page` (default 1) and `search` (default "") from
+  `request.url`; `CharactersPage` reads the result with `useLoaderData()`.
+- `/characters/:id` (`characterDetailLoader`): reads `params.id`; `CharacterDetailPage` reads the
+  result with `useLoaderData()`; `page` and `search` stay in the URL to preserve list context.
+- `/about` and `*`: no loader, no server data.
+- Loading via `useNavigation()`: above the list when page/search changes; in the detail area when
+  `:id` changes.
+- Errors: `errorElement: <RouteError />` on `/characters` and `/characters/:id`, so a detail failure
+  does not break the header or the already loaded list.
+
+### 4. State audit
+
+- `page` — URL (`?page=2`): survives reload and shared links.
+- `search` (applied query) — URL (`?search=rick`): drives the server query, survives reloads.
+- `id` (selected character) — URL (`/characters/42`): an open detail works via a direct link.
+- `searchDraft` (input text while typing) — local `useState` in `SearchBox`: avoids a loader call and a
+  history entry per keystroke; updates the URL after a debounce and syncs back on back/forward.
+
+### Open questions (before Phase 1 / their phases)
+
+- [x] `/` has an index route whose loader returns `redirect('/characters?page=1')`.
+- [x] `charactersLoader` redirects missing/invalid `page` to `page=1` while preserving `search`.
+- [x] Detail loading indicator lives in `CharactersPage` next to `<Outlet />` (the detail element is
+      not mounted while its loader runs).
+- [x] `CharactersPage` compares `navigation.location` with `useLocation()`; `/characters`
+      `shouldRevalidate` returns `false` when only `:id` changed (same `search`).
+- [ ] `SearchBox`: what syncs the draft when `initialValue` changes (back/forward), and what cleans up
+      the debounce timer?
+- [ ] Search history: should debounced search updates push or replace history? What should Back do
+      after typing?
+- [ ] How do `page`/`search` get into the detail URL from a card link? On close: link or
+      `navigate(-1)` — and what if the detail was opened directly?
+- [ ] No results vs error: what should the loader return when the API 404s for an empty search (and
+      for `?page=999`)?
 
 ## Working agreement
 

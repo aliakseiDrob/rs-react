@@ -23,3 +23,35 @@
 - **Decision & justification:** Option A — student's reason: it integrates naturally with the mandatory `?page=1`, lets the character card render as a child route via `<Outlet />` beside the list, and separates the resource (`:id` in the path) from selection parameters (`page`/`search` in the query string).
 - **Concepts explained:** `useParams` reads path segments; `useSearchParams` reads query params; the loader fetches and the component reads via `useLoaderData()`.
 - **TODO:** Testing-strategy and E2E-scope decisions; confirm API choice; review the component sketch before Phase 1.
+
+## 2026-12-15 — Phase 0 baseline check
+
+- **Did:** Verified the starter baseline: `pnpm install`, `pnpm test`, `pnpm lint`, `pnpm format`, and `pnpm build` all pass.
+- **Options considered:** none — verification step, not a design decision.
+- **Decision & justification:** not a decision point — no design choice made.
+- **Concepts explained:** none.
+- **TODO:** Component sketch before Phase 1; then API choice before Phase 2.
+
+## 2026-12-17 — Component sketch (draft)
+
+- **Did:** Reviewed the student's component sketch and added it to `plan.md` as draft v1.
+- **Options considered:** not a decision point — planning step.
+- **Decision & justification:** draft only; open questions recorded in `plan.md` (root index, `?page=1` normalisation, loading-indicator placement, search sync/history, no-results handling).
+- **Concepts explained:** loader lifecycle in data mode (the router waits for a loader before mounting the route element); `useNavigation` reports a pending navigation but not why; revalidation and `shouldRevalidate`; debounce cleanup and syncing a local draft with URL changes.
+- **TODO:** Student to answer the blocking questions (root index, `?page=1`) and start Phase 1.
+
+## 2026-12-17 — Phase 1 structural decisions
+
+- **Did:** Settled the routing-skeleton questions before Phase 1: root index redirect, page normalisation, detail loading-indicator placement, and list revalidation.
+- **Options considered:** Root `/`: index redirect vs list at `/`; page normalisation: loader redirect vs effect; detail loading indicator: inside `CharacterDetailPage` vs parent `CharactersPage`; revalidation: default vs `shouldRevalidate` on `/characters`. Criteria: URL as the source of truth, the task FAQ (`?page=1` always), data-mode loader lifecycle, avoiding redundant list fetches.
+- **Decision & justification:** `/` uses an index route whose loader redirects to `/characters?page=1`; `charactersLoader` redirects missing/invalid `page` to `page=1` while preserving `search`; the detail loading indicator lives in `CharactersPage` next to the Outlet because the detail element is not mounted while its loader runs; `/characters` uses `shouldRevalidate` returning `false` when only `:id` changed (same `search`), and `CharactersPage` compares `navigation.location` with `useLocation()` to tell list vs detail pending states.
+- **Concepts explained:** loader redirects; `shouldRevalidate`; `useNavigation` vs `useLocation`; route elements mount after their loader resolves.
+- **TODO:** Preserve the pathname in the normalisation redirect for direct detail URLs; Phase 1 skeleton; update the placeholder smoke tests.
+
+## 2026-12-18 — API choice
+
+- **Did:** Chose the Rick & Morty API as the data source for the catalog; no API code written yet.
+- **Options considered:** Rick & Morty API (the task's suggested key-free API: paginated list, `name` search, detail endpoint) vs another key-free paginated API — criteria: pagination/search/detail endpoints, no key or backend, response shape, how cleanly it maps to the `page`/`search`/`:id` URL schema. Reading: `docs/TASK.md` (API note) and the Rick & Morty API docs.
+- **Decision & justification:** Rick & Morty API — chosen as the API recommended by the task; student's own one-line justification still owed (asked).
+- **Concepts explained:** loader as the fetch boundary; parsing `request.url` and redirecting to normalise `page`; API 404 for "no results" vs real errors; route `errorElement`; pending UI with `useNavigation`.
+- **TODO:** Student to give a one-line reason for the API choice; Phase 2 — replace the local fixture with API data via loaders, fix the build error and stale smoke test.
