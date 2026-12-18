@@ -17,11 +17,6 @@
   border-color: var(--color-border-hover);
 }
 
-.character-card.is-active {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 1px var(--color-accent-ring);
-}
-
 .character-card__link {
   display: block;
   color: inherit;

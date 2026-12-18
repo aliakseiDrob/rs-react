@@ -1,37 +1,13 @@
 import { Link } from 'react-router';
 import './CharacterCard.css';
 import { CharacterMetaItem } from './CharacterMetaItem';
+import type { Character } from '../../types/types';
 
-export interface CharacterLocation {
-  name: string;
-  url: string;
-}
-
-export interface Character {
-  id: number;
-  name: string;
-  status: string;
-  species: string;
-  type: string;
-  gender: string;
-  origin: CharacterLocation;
-  location: CharacterLocation;
-  image: string;
-  episode: string[];
-  url: string;
-  created: string;
-}
-
-export interface CharacterCardProps {
-  character: Character;
-}
-
-export function CharacterCard({ character }: CharacterCardProps) {
-  const isActive = character.status;
+export function CharacterCard({ character }: { character: Character }) {
   const statusKey = character.status.toLowerCase();
 
   return (
-    <article className={`character-card${isActive ? ' is-active' : ''}`}>
+    <article className="character-card">
       <Link to={`/characters/${character.id}`} className="character-card__link">
         <div className="character-card__media">
           <img src={character.image} alt={character.name} className="character-card__image" />

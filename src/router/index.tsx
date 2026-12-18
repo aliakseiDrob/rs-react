@@ -3,7 +3,7 @@ import { RootLayout } from '../layouts/RootLayout.tsx';
 import { CharacterDetails } from '../components/CharacterDetails.tsx';
 import { AboutPage } from '../pages/AboutPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
-import { CharactersList } from '../components/CharactersList.tsx';
+import { CharactersPage } from '../pages/CharactersPage.tsx';
 
 export const router = createBrowserRouter([
   {
@@ -16,7 +16,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'characters',
-        element: <CharactersList />,
+        element: <CharactersPage />,
         children: [
           {
             path: ':id',
