@@ -1,7 +1,7 @@
-import { redirect } from 'react-router';
-import { getCharacters } from '../api/characters-api';
+import { redirect, type LoaderFunctionArgs } from 'react-router';
+import { getCharacter, getCharacters } from '../api/characters-api';
 import { isApiError } from '../api/api-guards';
-import type { CharacterResponse } from '../types/types';
+import type { Character, CharacterResponse } from '../types/types';
 
 export interface CharactersLoaderData {
   data: CharacterResponse;
@@ -9,7 +9,7 @@ export interface CharactersLoaderData {
   search: string;
 }
 
-function parsePositivePage(raw: string | null): number | null {
+function parsePositiveInt(raw: string | null): number | null {
   if (!raw || !/^[1-9]\d*$/u.test(raw)) {
     return null;
   }
@@ -20,16 +20,21 @@ function parsePositivePage(raw: string | null): number | null {
 
 export async function charactersLoader({
   request,
-}: {
-  request: Request;
-}): Promise<CharactersLoaderData> {
+}: LoaderFunctionArgs): Promise<CharactersLoaderData> {
   const url = new URL(request.url);
-  const page = parsePositivePage(url.searchParams.get('page'));
-  const search = url.searchParams.get('search') ?? '';
+  const rawSearch = url.searchParams.get('search');
+  const page = parsePositiveInt(url.searchParams.get('page'));
+  const search = (rawSearch ?? '').trim();
 
-  if (page === null) {
-    const normalized = new URLSearchParams(url.searchParams);
-    normalized.set('page', '1');
+  const normalized = new URLSearchParams(url.searchParams);
+  normalized.set('page', String(page ?? 1));
+  if (search) {
+    normalized.set('search', search);
+  } else {
+    normalized.delete('search');
+  }
+
+  if (page === null || (rawSearch !== null && rawSearch !== search)) {
     throw redirect(`${url.pathname}?${normalized.toString()}`);
   }
 
@@ -42,6 +47,11 @@ export async function charactersLoader({
     return { data, page, search };
   } catch (error) {
     if (isApiError(error) && error.status === 404) {
+      if (page > 1) {
+        normalized.set('page', '1');
+        throw redirect(`${url.pathname}?${normalized.toString()}`);
+      }
+
       return {
         data: {
           info: { count: 0, pages: 0, next: null, prev: null },
@@ -50,6 +60,23 @@ export async function charactersLoader({
         page,
         search,
       };
+    }
+
+    throw error;
+  }
+}
+
+export async function characterLoader({ params, request }: LoaderFunctionArgs): Promise<Character> {
+  const id = parsePositiveInt(params.id ?? null);
+  if (id === null) {
+    throw new Response('Not Found', { status: 404 });
+  }
+
+  try {
+    return await getCharacter(id, request.signal);
+  } catch (error) {
+    if (isApiError(error) && error.status === 404) {
+      throw new Response('Not Found', { status: 404 });
     }
 
     throw error;

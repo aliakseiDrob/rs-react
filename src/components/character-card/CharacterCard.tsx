@@ -1,16 +1,25 @@
-import { Link } from 'react-router';
+import { Link, useLocation, useMatch } from 'react-router';
 import './CharacterCard.css';
 import { CharacterMetaItem } from './CharacterMetaItem';
 import type { Character } from '../../types/types';
 
 export function CharacterCard({ character }: { character: Character }) {
+  const { search } = useLocation();
+  const match = useMatch('/characters/:id');
+  const isActive = match?.params.id === String(character.id);
   const statusKey = character.status.toLowerCase();
 
   return (
-    <article className="character-card">
-      <Link to={`/characters/${character.id}`} className="character-card__link">
+    <article className={`character-card${isActive ? ' is-active' : ''}`}>
+      <Link to={`/characters/${character.id}${search}`} className="character-card__link">
         <div className="character-card__media">
-          <img src={character.image} alt={character.name} className="character-card__image" />
+          <img
+            src={character.image}
+            alt={character.name}
+            className="character-card__image"
+            loading="lazy"
+            decoding="async"
+          />
           <span className={`character-card__badge character-card__badge--${statusKey}`}>
             <span className="character-card__dot" aria-hidden="true" />
             {character.status}

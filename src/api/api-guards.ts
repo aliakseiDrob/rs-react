@@ -28,7 +28,7 @@ function isStatus(value: unknown): boolean {
   return value === 'Alive' || value === 'Dead' || value === 'unknown';
 }
 
-function isCharacter(value: unknown): value is Character {
+export function isCharacter(value: unknown): value is Character {
   if (!isRecord(value)) {
     return false;
   }

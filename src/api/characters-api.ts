@@ -1,5 +1,5 @@
-import type { CharacterResponse } from '../types/types';
-import { isCharacterResponse } from './api-guards';
+import type { Character, CharacterResponse } from '../types/types';
+import { isCharacter, isCharacterResponse } from './api-guards';
 import { API_ERROR_MESSAGES } from './errors/constants';
 import { createApiError } from './errors/createApiError';
 
@@ -40,6 +40,21 @@ export async function getCharacters({
   const data: unknown = await response.json();
 
   if (!isCharacterResponse(data)) {
+    throw new Error(API_ERROR_MESSAGES.invalidResponseShape);
+  }
+
+  return data;
+}
+
+export async function getCharacter(id: number, signal?: AbortSignal): Promise<Character> {
+  const response = await fetch(`${BASE_URL}/${id}`, { signal });
+
+  if (!response.ok) {
+    throw createApiError(response.status, API_ERROR_MESSAGES.fetchCharacter);
+  }
+
+  const data: unknown = await response.json();
+  if (!isCharacter(data)) {
     throw new Error(API_ERROR_MESSAGES.invalidResponseShape);
   }
 

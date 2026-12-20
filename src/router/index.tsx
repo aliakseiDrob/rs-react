@@ -1,10 +1,10 @@
 import { createBrowserRouter, redirect } from 'react-router';
 import { RootLayout } from '../layouts/RootLayout.tsx';
-import { CharacterDetails } from '../components/CharacterDetails.tsx';
+import { CharacterDetails } from '../components/character-details/CharacterDetails.tsx';
 import { AboutPage } from '../pages/about-page/AboutPage.tsx';
 import { NotFoundPage } from '../pages/not-found/NotFoundPage.tsx';
-import { CharactersPage } from '../pages/CharactersPage.tsx';
-import { charactersLoader } from './loaders.ts';
+import { CharactersPage } from '../pages/charcters-page/CharactersPage.tsx';
+import { characterLoader, charactersLoader } from './loaders.ts';
 import { RouteError } from '../components/RouteError.tsx';
 
 export const router = createBrowserRouter([
@@ -21,10 +21,18 @@ export const router = createBrowserRouter([
         loader: charactersLoader,
         element: <CharactersPage />,
         errorElement: <RouteError />,
+        shouldRevalidate: ({ currentUrl, nextUrl, defaultShouldRevalidate }) => {
+          if (currentUrl.search !== nextUrl.search) {
+            return true;
+          }
+          return currentUrl.pathname === nextUrl.pathname && defaultShouldRevalidate;
+        },
         children: [
           {
             path: ':id',
+            loader: characterLoader,
             element: <CharacterDetails />,
+            errorElement: <RouteError />,
           },
         ],
       },
