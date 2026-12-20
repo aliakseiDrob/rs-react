@@ -25,3 +25,7 @@
   --radius-lg: 16px;
   --radius-pill: 999px;
 }
+
+body {
+  margin: 0;
+}

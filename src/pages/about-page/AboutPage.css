@@ -1,0 +1,42 @@
+.about-page {
+  box-sizing: border-box;
+  min-height: calc(100dvh - 120px);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+}
+
+.about-title {
+  margin: 0;
+}
+
+.about-description {
+  max-width: 520px;
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.about-back-link {
+  display: inline-block;
+  padding: var(--space-5) 16px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.about-back-link:hover,
+.about-back-link:focus-visible {
+  border-color: var(--color-border-hover);
+  box-shadow: 0 0 0 3px var(--color-accent-ring);
+  outline: none;
+}

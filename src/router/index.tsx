@@ -1,8 +1,8 @@
 import { createBrowserRouter, redirect } from 'react-router';
 import { RootLayout } from '../layouts/RootLayout.tsx';
 import { CharacterDetails } from '../components/CharacterDetails.tsx';
-import { AboutPage } from '../pages/AboutPage';
-import { NotFoundPage } from '../pages/NotFoundPage';
+import { AboutPage } from '../pages/about-page/AboutPage.tsx';
+import { NotFoundPage } from '../pages/not-found/NotFoundPage.tsx';
 import { CharactersPage } from '../pages/CharactersPage.tsx';
 import { charactersLoader } from './loaders.ts';
 import { RouteError } from '../components/RouteError.tsx';

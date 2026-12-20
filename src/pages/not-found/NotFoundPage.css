@@ -1,0 +1,48 @@
+.not-found-page {
+  box-sizing: border-box;
+  min-height: calc(100dvh - 120px);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+}
+
+.not-found-page > :not(a) {
+  margin: 0;
+}
+
+.not-found-code {
+  padding: var(--space-2) var(--space-6);
+  background: var(--color-badge-bg);
+  border: 1px solid var(--color-badge-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-status-dead);
+  font-weight: 700;
+}
+
+.not-found-description {
+  max-width: 520px;
+  color: var(--color-text-muted);
+}
+
+.not-found-back-link {
+  padding: var(--space-5) 16px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.not-found-back-link:hover,
+.not-found-back-link:focus-visible {
+  border-color: var(--color-border-hover);
+  box-shadow: 0 0 0 3px var(--color-accent-ring);
+  outline: none;
+}
