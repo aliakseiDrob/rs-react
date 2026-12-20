@@ -55,3 +55,11 @@
 - **Decision & justification:** Rick & Morty API — chosen as the API recommended by the task; student's own one-line justification still owed (asked).
 - **Concepts explained:** loader as the fetch boundary; parsing `request.url` and redirecting to normalise `page`; API 404 for "no results" vs real errors; route `errorElement`; pending UI with `useNavigation`.
 - **TODO:** Student to give a one-line reason for the API choice; Phase 2 — replace the local fixture with API data via loaders, fix the build error and stale smoke test.
+
+## 2026-12-20 — Phase 2 progress review
+
+- **Did:** Reviewed the new API client, response guard, shared types, and list loader; no code changes made. `pnpm build`, `pnpm lint`, `pnpm format`, and `pnpm test` pass; `pnpm e2e` is blocked by a missing Playwright browser and a stale smoke-test heading.
+- **Options considered:** not a decision point — review.
+- **Decision & justification:** not a decision point.
+- **Concepts explained:** URL normalisation via a thrown loader `redirect`; where the HTTP error type belongs; type guards vs the real API response shape; loader data typing.
+- **TODO:** Fix the unused `name` parameter, the `ApiError` mismatch, the `info.pages` type, and the missing `?page=1` redirect; add `RouteError`/`errorElement`, pagination, pending UI, and the page heading; remove or move the unused fixture; finish Phase 2.

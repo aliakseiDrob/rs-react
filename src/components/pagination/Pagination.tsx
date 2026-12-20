@@ -9,39 +9,54 @@ export interface PaginationProps {
   totalPages: number;
 }
 
-export function Pagination({ page, totalPages }: PaginationProps) {
-  const { pathname, search } = useLocation();
-
-  if (totalPages <= 1) {
-    return null;
-  }
-
-  const pages = getVisiblePages(page, totalPages);
-  const shared = { pathname, search };
+function getEdgeButtons(page: number, totalPages: number) {
   const isFirst = page <= 1;
   const isLast = page >= totalPages;
+
+  return {
+    prev: [
+      { label: '«', ariaLabel: 'First page', targetPage: 1, disabled: isFirst },
+      {
+        label: '‹',
+        ariaLabel: 'Previous page',
+        targetPage: page - 1,
+        disabled: isFirst,
+      },
+    ],
+    next: [
+      {
+        label: '›',
+        ariaLabel: 'Next page',
+        targetPage: page + 1,
+        disabled: isLast,
+      },
+      {
+        label: '»',
+        ariaLabel: 'Last page',
+        targetPage: totalPages,
+        disabled: isLast,
+      },
+    ],
+  };
+}
+
+export function Pagination({ page, totalPages }: PaginationProps) {
+  const { pathname, search } = useLocation();
+  if (totalPages <= 1) return null;
+
+  const pages = getVisiblePages(page, totalPages);
+  const { prev, next } = getEdgeButtons(page, totalPages);
+  const shared = { pathname, search };
 
   return (
     <nav className="pagination" aria-label="Pagination">
       <span className="pagination__status">
         Page {page} of {totalPages}
       </span>
-
       <div className="pagination__controls">
-        <PaginationButton
-          label="«"
-          ariaLabel="First page"
-          targetPage={1}
-          disabled={isFirst}
-          {...shared}
-        />
-        <PaginationButton
-          label="‹"
-          ariaLabel="Previous page"
-          targetPage={page - 1}
-          disabled={isFirst}
-          {...shared}
-        />
+        {prev.map((btn) => (
+          <PaginationButton key={btn.ariaLabel} {...btn} {...shared} />
+        ))}
         {pages.map((item) => (
           <Link
             key={item}
@@ -52,20 +67,9 @@ export function Pagination({ page, totalPages }: PaginationProps) {
             {item}
           </Link>
         ))}
-        <PaginationButton
-          label="›"
-          ariaLabel="Next page"
-          targetPage={page + 1}
-          disabled={isLast}
-          {...shared}
-        />
-        <PaginationButton
-          label="»"
-          ariaLabel="Last page"
-          targetPage={totalPages}
-          disabled={isLast}
-          {...shared}
-        />
+        {next.map((btn) => (
+          <PaginationButton key={btn.ariaLabel} {...btn} {...shared} />
+        ))}
       </div>
     </nav>
   );
