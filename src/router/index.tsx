@@ -5,6 +5,7 @@ import { AboutPage } from '../pages/AboutPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { CharactersPage } from '../pages/CharactersPage.tsx';
 import { charactersLoader } from './loaders.ts';
+import { RouteError } from '../components/RouteError.tsx';
 
 export const router = createBrowserRouter([
   {
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
         path: 'characters',
         loader: charactersLoader,
         element: <CharactersPage />,
+        errorElement: <RouteError />,
         children: [
           {
             path: ':id',

@@ -63,3 +63,19 @@
 - **Decision & justification:** not a decision point.
 - **Concepts explained:** URL normalisation via a thrown loader `redirect`; where the HTTP error type belongs; type guards vs the real API response shape; loader data typing.
 - **TODO:** Fix the unused `name` parameter, the `ApiError` mismatch, the `info.pages` type, and the missing `?page=1` redirect; add `RouteError`/`errorElement`, pagination, pending UI, and the page heading; remove or move the unused fixture; finish Phase 2.
+
+## 2026-12-20 — Phase 2 pagination review
+
+- **Did:** Reviewed the new pagination, API error factory, and type fixes; no code changes made. `pnpm build`, `pnpm lint`, `pnpm format`, and `pnpm test` pass; `pnpm e2e` is still blocked by the missing Chromium binary.
+- **Options considered:** not a decision point — review.
+- **Decision & justification:** not a decision point.
+- **Concepts explained:** structural error types vs `instanceof`; URL normalisation vs silent defaulting; deriving page state from the URL consistently; pagination links on the detail route.
+- **TODO:** Unify the `ApiError` definitions; add the `?page=1` redirect; add `RouteError`/`errorElement`, `<h1>`, pending UI; decide pagination behaviour on the detail route; fix the card link query; remove or move the fixture; install Chromium and update the smoke test.
+
+## 2026-12-20 — Phase 2 loader fixes
+
+- **Did:** Reviewed the unified `isApiError` guard, the `?page=1` redirect, the typed loader payload, and the pagination retargeting; no code changes made. `pnpm build`, `pnpm lint`, and `pnpm test` pass; `pnpm format` fails on five files; `pnpm e2e` is still blocked by the missing Chromium binary.
+- **Options considered:** not a decision point — review.
+- **Decision & justification:** not a decision point.
+- **Concepts explained:** structural error guards vs `instanceof`; loader-owned URL normalisation; returning normalised data vs re-parsing the URL in the component.
+- **TODO:** Run `pnpm format:fix`; add `<h1>`, pending UI, `RouteError`/`errorElement`; decide `?page=999` and pagination-on-detail behaviour; fix the card link query; remove or move the fixture; install Chromium; commit Phase 2.
