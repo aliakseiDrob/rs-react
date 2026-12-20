@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Link, useLoaderData, useLocation } from 'react-router';
 import type { characterLoader } from '../../router/loaders';
 import './CharacterDetails.css';
@@ -21,12 +20,6 @@ export function CharacterDetails() {
   const character = useLoaderData<typeof characterLoader>();
   const { search } = useLocation();
   const statusKey = character.status.toLowerCase();
-
-  useEffect(() => {
-    if (character.id > 0) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, [character.id]);
 
   return (
     <aside className="character-detail" aria-label={character.name}>

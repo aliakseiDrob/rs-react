@@ -1,4 +1,4 @@
-import { Outlet, useLoaderData, useLocation, useNavigation } from 'react-router';
+import { Outlet, useLoaderData, useLocation, useMatch, useNavigation } from 'react-router';
 import { CharactersList } from '../../components/characters-list/CharactersList';
 import { Pagination } from '../../components/pagination/Pagination';
 import { SearchBar } from '../../components/search-bar/SearchBar';
@@ -9,6 +9,7 @@ export function CharactersPage() {
   const { data, page, search } = useLoaderData<typeof charactersLoader>();
   const location = useLocation();
   const navigation = useNavigation();
+  const detailMatch = useMatch('/characters/:id');
   const nextLocation = navigation.location;
   const isLoading = navigation.state === 'loading' && nextLocation !== undefined;
   const isListLoading = isLoading && nextLocation.pathname === '/characters';
@@ -16,6 +17,7 @@ export function CharactersPage() {
     isLoading &&
     nextLocation.pathname.startsWith('/characters/') &&
     nextLocation.pathname !== location.pathname;
+  const hasDetail = detailMatch !== null || isDetailLoading;
 
   return (
     <div className="characters-page">
@@ -24,14 +26,16 @@ export function CharactersPage() {
         <SearchBar key={search} initialValue={search} />
       </div>
       {isListLoading ? <output className="characters-loading">Loading…</output> : null}
-      <div className="characters-content">
+      <div className={`characters-content${hasDetail ? ' has-detail' : ''}`}>
         <CharactersList characters={data.results} />
-        <div className="characters-detail-slot">
-          {isDetailLoading ? (
-            <output className="characters-loading">Loading character…</output>
-          ) : null}
-          <Outlet />
-        </div>
+        {hasDetail ? (
+          <div className="characters-detail-slot">
+            {isDetailLoading ? (
+              <output className="characters-loading">Loading character…</output>
+            ) : null}
+            <Outlet />
+          </div>
+        ) : null}
       </div>
       <Pagination page={page} totalPages={data.info.pages} />
     </div>
