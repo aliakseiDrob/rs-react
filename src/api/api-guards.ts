@@ -1,4 +1,6 @@
 import type { Character, CharacterResponse } from '../types/types';
+import { API_ERROR_NAME } from './errors/constants';
+import type { ApiError } from './errors/createApiError';
 
 export function isCharacterResponse(value: unknown): value is CharacterResponse {
   if (!isRecord(value)) {
@@ -58,5 +60,14 @@ function isResponseInfo(value: unknown): boolean {
     typeof value.pages === 'number' &&
     isStringOrNull(value.next) &&
     isStringOrNull(value.prev)
+  );
+}
+
+export function isApiError(error: unknown): error is ApiError {
+  return (
+    error instanceof Error &&
+    error.name === API_ERROR_NAME &&
+    'status' in error &&
+    typeof error.status === 'number'
   );
 }

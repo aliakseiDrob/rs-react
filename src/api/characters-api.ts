@@ -1,8 +1,9 @@
 import type { CharacterResponse } from '../types/types';
 import { isCharacterResponse } from './api-guards';
+import { API_ERROR_MESSAGES } from './errors/constants';
+import { createApiError } from './errors/createApiError';
 
 const BASE_URL = 'https://rickandmortyapi.com/api/character';
-const httpErrorPrefix = 'Failed to fetch characters';
 
 export interface GetCharactersParams {
   page?: number;
@@ -12,18 +13,18 @@ export interface GetCharactersParams {
 
 export async function getCharacters({
   page = 1,
-  name,
+  name = '',
   signal,
 }: GetCharactersParams = {}): Promise<CharacterResponse> {
   const params = new URLSearchParams({ page: String(page) });
-  const trimmedName = name?.trim();
+  const trimmedName = name.trim();
 
   if (trimmedName) {
     params.set('name', trimmedName);
   }
   let response: Response;
   try {
-    response = await fetch(`${BASE_URL}?page=${page}`, { signal });
+    response = await fetch(`${BASE_URL}?${params.toString()}`, { signal });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
       throw error;
@@ -33,12 +34,13 @@ export async function getCharacters({
     });
   }
   if (!response.ok) {
-    throw new Error(`${httpErrorPrefix} (${response.status}).`);
+    throw createApiError(response.status, API_ERROR_MESSAGES.fetchCharacters);
   }
+
   const data: unknown = await response.json();
 
   if (!isCharacterResponse(data)) {
-    throw new Error('Invalid characters response shape.');
+    throw new Error(API_ERROR_MESSAGES.invalidResponseShape);
   }
 
   return data;

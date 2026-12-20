@@ -5,9 +5,9 @@ interface CharacterLocation {
   url: string;
 }
 
-interface ResponceInfo {
+interface ResponseInfo {
   count: number;
-  page: number;
+  pages: number;
   next: string | null;
   prev: string | null;
 }
@@ -28,6 +28,6 @@ export interface Character {
 }
 
 export interface CharacterResponse {
-  info: ResponceInfo;
+  info: ResponseInfo;
   results: Character[];
 }
