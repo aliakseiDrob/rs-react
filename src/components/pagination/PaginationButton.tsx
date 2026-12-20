@@ -6,7 +6,6 @@ interface NavButtonProps {
   ariaLabel: string;
   targetPage: number;
   disabled: boolean;
-  pathname: string;
   search: string;
 }
 
@@ -15,7 +14,6 @@ export function PaginationButton({
   ariaLabel,
   targetPage,
   disabled,
-  pathname,
   search,
 }: NavButtonProps) {
   if (disabled) {
@@ -27,11 +25,7 @@ export function PaginationButton({
   }
 
   return (
-    <Link
-      to={buildPageHref(pathname, search, targetPage)}
-      className="pagination__btn"
-      aria-label={ariaLabel}
-    >
+    <Link to={buildPageHref(search, targetPage)} className="pagination__btn" aria-label={ariaLabel}>
       {label}
     </Link>
   );

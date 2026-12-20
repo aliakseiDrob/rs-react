@@ -41,12 +41,11 @@ function getEdgeButtons(page: number, totalPages: number) {
 }
 
 export function Pagination({ page, totalPages }: PaginationProps) {
-  const { pathname, search } = useLocation();
-  if (totalPages <= 1) return null;
+  const { search } = useLocation();
+  if (totalPages < 1) return null;
 
   const pages = getVisiblePages(page, totalPages);
   const { prev, next } = getEdgeButtons(page, totalPages);
-  const shared = { pathname, search };
 
   return (
     <nav className="pagination" aria-label="Pagination">
@@ -55,12 +54,12 @@ export function Pagination({ page, totalPages }: PaginationProps) {
       </span>
       <div className="pagination__controls">
         {prev.map((btn) => (
-          <PaginationButton key={btn.ariaLabel} {...btn} {...shared} />
+          <PaginationButton key={btn.ariaLabel} {...btn} search={search} />
         ))}
         {pages.map((item) => (
           <Link
             key={item}
-            to={buildPageHref(pathname, search, item)}
+            to={buildPageHref(search, item)}
             className={`pagination__btn${item === page ? ' is-active' : ''}`}
             aria-current={item === page ? 'page' : undefined}
           >
@@ -68,7 +67,7 @@ export function Pagination({ page, totalPages }: PaginationProps) {
           </Link>
         ))}
         {next.map((btn) => (
-          <PaginationButton key={btn.ariaLabel} {...btn} {...shared} />
+          <PaginationButton key={btn.ariaLabel} {...btn} search={search} />
         ))}
       </div>
     </nav>

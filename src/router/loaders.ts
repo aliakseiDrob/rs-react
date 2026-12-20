@@ -1,32 +1,54 @@
+import { redirect } from 'react-router';
 import { getCharacters } from '../api/characters-api';
+import { isApiError } from '../api/api-guards';
+import type { CharacterResponse } from '../types/types';
 
-export class ApiError extends Error {
-  readonly status: number;
-
-  constructor(status: number, message: string) {
-    super(message);
-    this.name = 'ApiError';
-    this.status = status;
-  }
+export interface CharactersLoaderData {
+  data: CharacterResponse;
+  page: number;
+  search: string;
 }
 
-export async function charactersLoader({ request }: { request: Request }) {
+function parsePositivePage(raw: string | null): number | null {
+  if (!raw || !/^[1-9]\d*$/u.test(raw)) {
+    return null;
+  }
+
+  const parsed = Number(raw);
+  return Number.isSafeInteger(parsed) ? parsed : null;
+}
+
+export async function charactersLoader({
+  request,
+}: {
+  request: Request;
+}): Promise<CharactersLoaderData> {
   const url = new URL(request.url);
-  const pageParam = Number(url.searchParams.get('page') ?? '1');
-  const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
-  const search = url.searchParams.get('search') ?? undefined;
+  const page = parsePositivePage(url.searchParams.get('page'));
+  const search = url.searchParams.get('search') ?? '';
+
+  if (page === null) {
+    const normalized = new URLSearchParams(url.searchParams);
+    normalized.set('page', '1');
+    throw redirect(`${url.pathname}?${normalized.toString()}`);
+  }
 
   try {
-    return await getCharacters({
+    const data = await getCharacters({
       page,
-      name: search,
+      name: search || undefined,
       signal: request.signal,
     });
+    return { data, page, search };
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
+    if (isApiError(error) && error.status === 404) {
       return {
-        info: { count: 0, pages: 0, next: null, prev: null },
-        results: [],
+        data: {
+          info: { count: 0, pages: 0, next: null, prev: null },
+          results: [],
+        },
+        page,
+        search,
       };
     }
 
