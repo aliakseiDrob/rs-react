@@ -11,6 +11,29 @@ export interface GetCharactersParams {
   signal?: AbortSignal;
 }
 
+async function fetchJson(
+  url: string,
+  httpErrorMessage: string,
+  networkErrorMessage: string,
+  signal?: AbortSignal,
+): Promise<unknown> {
+  let response: Response;
+  try {
+    response = await fetch(url, { signal });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw error;
+    }
+    throw new Error(networkErrorMessage, { cause: error });
+  }
+
+  if (!response.ok) {
+    throw createApiError(response.status, httpErrorMessage);
+  }
+
+  return response.json();
+}
+
 export async function getCharacters({
   page = 1,
   name = '',
@@ -22,22 +45,13 @@ export async function getCharacters({
   if (trimmedName) {
     params.set('name', trimmedName);
   }
-  let response: Response;
-  try {
-    response = await fetch(`${BASE_URL}?${params.toString()}`, { signal });
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
-      throw error;
-    }
-    throw new Error('Network error while fetching characters', {
-      cause: error,
-    });
-  }
-  if (!response.ok) {
-    throw createApiError(response.status, API_ERROR_MESSAGES.fetchCharacters);
-  }
 
-  const data: unknown = await response.json();
+  const data = await fetchJson(
+    `${BASE_URL}?${params.toString()}`,
+    API_ERROR_MESSAGES.fetchCharacters,
+    'Network error while fetching characters',
+    signal,
+  );
 
   if (!isCharacterResponse(data)) {
     throw new Error(API_ERROR_MESSAGES.invalidResponseShape);
@@ -47,13 +61,13 @@ export async function getCharacters({
 }
 
 export async function getCharacter(id: number, signal?: AbortSignal): Promise<Character> {
-  const response = await fetch(`${BASE_URL}/${id}`, { signal });
+  const data = await fetchJson(
+    `${BASE_URL}/${id}`,
+    API_ERROR_MESSAGES.fetchCharacter,
+    'Network error while fetching character',
+    signal,
+  );
 
-  if (!response.ok) {
-    throw createApiError(response.status, API_ERROR_MESSAGES.fetchCharacter);
-  }
-
-  const data: unknown = await response.json();
   if (!isCharacter(data)) {
     throw new Error(API_ERROR_MESSAGES.invalidResponseShape);
   }

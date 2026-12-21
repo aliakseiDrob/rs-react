@@ -151,7 +151,7 @@ describe('getCharacters errors', () => {
   });
 });
 
-describe('getCharacter', () => {
+describe('getCharacter requests', () => {
   const fetchMock = setupFetchMock();
 
   it('fetches a single character by id with optional signal', async () => {
@@ -164,6 +164,28 @@ describe('getCharacter', () => {
       signal: controller.signal,
     });
     expect(result).toEqual(mockRick);
+  });
+});
+
+describe('getCharacter errors', () => {
+  const fetchMock = setupFetchMock();
+
+  it('rethrows AbortError unchanged when request is aborted', async () => {
+    const abortError = new DOMException('The operation was aborted.', 'AbortError');
+    const controller = new AbortController();
+    fetchMock.mockRejectedValue(abortError);
+
+    await expect(getCharacter(1, controller.signal)).rejects.toBe(abortError);
+  });
+
+  it('wraps network errors with cause', async () => {
+    const cause = new TypeError('Failed to fetch');
+    fetchMock.mockRejectedValue(cause);
+
+    await expect(getCharacter(1)).rejects.toMatchObject({
+      message: 'Network error while fetching character',
+      cause,
+    });
   });
 
   it('throws ApiError on non-OK HTTP status', async () => {

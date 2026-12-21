@@ -1,14 +1,23 @@
-import { Link, isRouteErrorResponse, useRouteError } from 'react-router';
+import {
+  Link,
+  isRouteErrorResponse,
+  useLocation,
+  useRevalidator,
+  useRouteError,
+} from 'react-router';
 
 export function RouteError() {
   const error = useRouteError();
+  const { search } = useLocation();
+  const revalidator = useRevalidator();
+  const backHref = `/characters${search || '?page=1'}`;
 
   if (isRouteErrorResponse(error) && error.status === 404) {
     return (
       <section role="alert">
         <h2>Not found</h2>
         <p>The requested resource does not exist.</p>
-        <Link to="/characters?page=1">Back to characters</Link>
+        <Link to={backHref}>Back to characters</Link>
       </section>
     );
   }
@@ -16,8 +25,11 @@ export function RouteError() {
   return (
     <section role="alert">
       <h2>Something went wrong</h2>
-      <p>Could not load characters. Please try again.</p>
-      <Link to="/characters?page=1">Back to characters</Link>
+      <p>Could not load the requested data. Please try again.</p>
+      <button type="button" onClick={() => revalidator.revalidate()}>
+        Try again
+      </button>
+      <Link to={backHref}>Back to characters</Link>
     </section>
   );
 }
