@@ -1,4 +1,4 @@
-import { createBrowserRouter, redirect } from 'react-router';
+import { createBrowserRouter, redirect, type RouteObject } from 'react-router';
 import { RootLayout } from '../layouts/RootLayout.tsx';
 import { CharacterDetails } from '../components/character-details/CharacterDetails.tsx';
 import { AboutPage } from '../pages/about-page/AboutPage.tsx';
@@ -7,7 +7,7 @@ import { CharactersPage } from '../pages/charcters-page/CharactersPage.tsx';
 import { characterLoader, charactersLoader } from './loaders.ts';
 import { RouteError } from '../components/router-error/RouteError.tsx';
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     path: '/',
     element: <RootLayout />,
@@ -46,4 +46,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);
