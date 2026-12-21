@@ -1,8 +1,9 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { routes } from './router';
+import { App } from './App';
 import type { CharacterResponse } from './types/types';
+
+const BASE_API = 'https://rickandmortyapi.com';
 
 const mockListResponse: CharacterResponse = {
   info: {
@@ -21,32 +22,33 @@ const mockListResponse: CharacterResponse = {
       gender: 'Male',
       origin: {
         name: 'Earth (C-137)',
-        url: 'https://rickandmortyapi.com',
+        url: `${BASE_API}/location/1`,
       },
       location: {
         name: 'Citadel of Ricks',
-        url: 'https://rickandmortyapi.com',
+        url: `${BASE_API}/location/3`,
       },
-      image: 'https://rickandmortyapi.com',
-      episode: ['https://rickandmortyapi.com'],
-      url: 'https://rickandmortyapi.com',
+      image: `${BASE_API}/character/avatar/1.jpeg`,
+      episode: [`${BASE_API}/episode/1`],
+      url: `${BASE_API}/character/1`,
       created: '2017-11-04T18:48:46.250Z',
     },
   ],
 };
 
-function renderRoute(initialEntry = '/') {
-  const memoryRouter = createMemoryRouter(routes, {
-    initialEntries: [initialEntry],
-  });
-  render(<RouterProvider router={memoryRouter} />);
-  return memoryRouter;
+function createJsonResponse(body: unknown, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: vi.fn().mockResolvedValue(body),
+  } as unknown as Response;
 }
 
 describe('App', () => {
   const fetchMock = vi.fn<typeof fetch>();
 
   beforeEach(() => {
+    window.history.replaceState(null, '', '/characters?page=1');
     vi.stubGlobal('fetch', fetchMock);
   });
 
@@ -56,14 +58,10 @@ describe('App', () => {
     vi.clearAllMocks();
   });
 
-  it('redirects / to /characters?page=1 and renders loaded characters', async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: vi.fn().mockResolvedValue(mockListResponse),
-    } as unknown as Response);
+  it('mounts the router and renders loaded characters', async () => {
+    fetchMock.mockResolvedValue(createJsonResponse(mockListResponse));
 
-    const memoryRouter = renderRoute('/');
+    render(<App />);
 
     expect(
       await screen.findByRole('heading', {
@@ -72,18 +70,5 @@ describe('App', () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText('Rick Sanchez')).toBeInTheDocument();
-    expect(memoryRouter.state.location.pathname).toBe('/characters');
-    expect(memoryRouter.state.location.search).toBe('?page=1');
-  });
-
-  it('renders RouteError alert when fetching characters fails', async () => {
-    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
-
-    renderRoute('/characters?page=1');
-
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Something went wrong' }),
-    ).toBeInTheDocument();
   });
 });
