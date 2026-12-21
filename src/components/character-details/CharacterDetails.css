@@ -1,0 +1,98 @@
+.character-detail {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+
+.character-detail__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.character-detail__title {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--color-text-primary);
+}
+
+.character-detail__close {
+  display: inline-flex;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  font-size: 1.2rem;
+}
+
+.character-detail__close:hover,
+.character-detail__close:focus-visible {
+  border-color: var(--color-accent);
+  outline: none;
+}
+
+.character-detail__image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+}
+
+.character-detail__meta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.character-detail__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+}
+
+.character-detail__label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.character-detail__value {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.character-detail__status {
+  justify-self: start;
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--color-bg-surface);
+  color: var(--color-status-unknown);
+}
+
+.character-detail__status--alive {
+  color: var(--color-status-alive);
+}
+
+.character-detail__status--dead {
+  color: var(--color-status-dead);
+}

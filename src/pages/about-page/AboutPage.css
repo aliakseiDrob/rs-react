@@ -1,0 +1,69 @@
+.about-page {
+  box-sizing: border-box;
+  min-height: calc(100dvh - 120px);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+}
+
+.about-title,
+.about-subtitle,
+.about-description,
+.about-author,
+.about-course {
+  margin: 0;
+}
+
+.about-description,
+.about-author,
+.about-course {
+  max-width: 520px;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.about-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 22px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.about-subtitle {
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+}
+
+.about-external-link {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.about-back-link {
+  margin-top: 4px;
+  padding: var(--space-5) 16px;
+  background: var(--color-accent);
+  border-radius: var(--radius-sm);
+  color: var(--color-bg-page);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.about-external-link:hover,
+.about-external-link:focus-visible,
+.about-back-link:hover,
+.about-back-link:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-accent-ring);
+  outline: none;
+}
