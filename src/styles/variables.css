@@ -9,6 +9,7 @@
   --color-text-primary: #eef2f6;
   --color-text-muted: #8b98a9;
   --color-badge-bg: rgba(20, 25, 31, 0.85);
+  --color-badge-border: rgba(255, 255, 255, 0.1);
   --color-status-alive: #34d399;
   --color-status-dead: #fb7185;
   --color-status-unknown: #94a3b8;

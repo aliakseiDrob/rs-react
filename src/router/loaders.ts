@@ -18,24 +18,28 @@ function parsePositiveInt(raw: string | null): number | null {
   return Number.isSafeInteger(parsed) ? parsed : null;
 }
 
-export async function charactersLoader({
-  request,
-}: LoaderFunctionArgs): Promise<CharactersLoaderData> {
-  const url = new URL(request.url);
-  const rawSearch = url.searchParams.get('search');
-  const page = parsePositiveInt(url.searchParams.get('page'));
-  const search = (rawSearch ?? '').trim();
-
-  const normalized = new URLSearchParams(url.searchParams);
-  normalized.set('page', String(page ?? 1));
+function buildNormalizedSearch(source: URLSearchParams, page: number, search: string): string {
+  const normalized = new URLSearchParams(source);
+  normalized.set('page', String(page));
   if (search) {
     normalized.set('search', search);
   } else {
     normalized.delete('search');
   }
+  return `?${normalized.toString()}`;
+}
 
-  if (page === null || (rawSearch !== null && rawSearch !== search)) {
-    throw redirect(`${url.pathname}?${normalized.toString()}`);
+export async function charactersLoader({
+  request,
+}: LoaderFunctionArgs): Promise<CharactersLoaderData> {
+  const url = new URL(request.url);
+  const parsedPage = parsePositiveInt(url.searchParams.get('page'));
+  const page = parsedPage ?? 1;
+  const search = (url.searchParams.get('search') ?? '').trim();
+  const normalizedSearch = buildNormalizedSearch(url.searchParams, page, search);
+
+  if (url.search !== normalizedSearch) {
+    throw redirect(`${url.pathname}${normalizedSearch}`);
   }
 
   try {
@@ -48,8 +52,7 @@ export async function charactersLoader({
   } catch (error) {
     if (isApiError(error) && error.status === 404) {
       if (page > 1) {
-        normalized.set('page', '1');
-        throw redirect(`${url.pathname}?${normalized.toString()}`);
+        throw redirect(`${url.pathname}${buildNormalizedSearch(url.searchParams, 1, search)}`);
       }
 
       return {

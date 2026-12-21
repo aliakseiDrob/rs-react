@@ -1,6 +1,4 @@
 .characters-list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  display: grid;
   gap: 20px;
 }
