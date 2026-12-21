@@ -17,7 +17,18 @@ export function RootLayout() {
         <Outlet />
       </main>
       <footer className="layout-footer">
-        <h2 className="layout-footer-title">Footer</h2>
+        <p className="about-author">
+          Built by{'  '}
+          <a
+            className="about-external-link"
+            href="https://github.com/aliakseiDrob"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <strong>aliakseiDrob</strong>
+          </a>
+        </p>
+        <p>2026</p>
       </footer>
     </div>
   );

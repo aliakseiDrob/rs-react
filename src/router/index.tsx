@@ -5,7 +5,7 @@ import { AboutPage } from '../pages/about-page/AboutPage.tsx';
 import { NotFoundPage } from '../pages/not-found/NotFoundPage.tsx';
 import { CharactersPage } from '../pages/charcters-page/CharactersPage.tsx';
 import { characterLoader, charactersLoader } from './loaders.ts';
-import { RouteError } from '../components/RouteError.tsx';
+import { RouteError } from '../components/router-error/RouteError.tsx';
 
 export const router = createBrowserRouter([
   {

@@ -1,4 +1,5 @@
 :root {
+  --color-bg-page: #0d1217;
   --color-bg-card: #14191f;
   --color-bg-surface: #1c242d;
   --color-border: #2a3542;
@@ -7,25 +8,27 @@
   --color-accent-ring: rgba(45, 212, 191, 0.35);
   --color-text-primary: #eef2f6;
   --color-text-muted: #8b98a9;
-  --color-badge-bg: rgba(20, 25, 31, 0.82);
-  --color-badge-border: rgba(255, 255, 255, 0.1);
+  --color-badge-bg: rgba(20, 25, 31, 0.85);
   --color-status-alive: #34d399;
   --color-status-dead: #fb7185;
   --color-status-unknown: #94a3b8;
 
-  --space-1: 2px;
   --space-2: 4px;
-  --space-3: 6px;
   --space-4: 8px;
   --space-5: 10px;
   --space-6: 12px;
-  --space-7: 14px;
 
   --radius-sm: 10px;
-  --radius-lg: 16px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
 }
 
 body {
   margin: 0;
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
