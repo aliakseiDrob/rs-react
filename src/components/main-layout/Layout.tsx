@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router';
-import { Header } from './Header';
+import { Header } from '../header/Header';
+import './Layout.css';
 
 export function Layout() {
   return (

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router';
-import { selectSubtotal, selectTotalItems, useCartStore } from '../store/cartStore';
+import { selectSubtotal, selectTotalItems, useCartStore } from '../../store/cartStore';
 
 export function Header() {
   const totalItems = useCartStore(selectTotalItems);
