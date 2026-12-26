@@ -210,16 +210,17 @@ against the built app.
 
 ## Decision-point tracker
 
-| Decision                      | Phase | Status                 | Reading                         |
-| ----------------------------- | ----- | ---------------------- | ------------------------------- |
-| State library                 | 0     | Decided — Zustand      | `docs/state-management.md`      |
-| Routing (may be deferred)     | 0 / 6 | Decided — React Router | `docs/router.md`                |
-| Product source                | 1     | Open                   | `docs/TASK.md`                  |
-| Store shape / slices          | 1     | Open                   | `docs/state-management.md`      |
-| Context-vs-store rationale    | 4     | Open                   | `docs/context-api.md`           |
-| Cart persistence approach     | 5     | Open                   | `docs/state-management.md`      |
-| Unit testing strategy         | 7     | Open                   | `docs/README.md` → Vitest / RTL |
-| E2E scope, structure, network | 7     | Open                   | `docs/README.md` → Playwright   |
+| Decision                      | Phase | Status                  | Reading                         |
+| ----------------------------- | ----- | ----------------------- | ------------------------------- |
+| State library                 | 0     | Decided — Zustand       | `docs/state-management.md`      |
+| Routing (may be deferred)     | 0 / 6 | Decided — React Router  | `docs/router.md`                |
+| Product source                | 1     | Decided — FakeStore API | `docs/TASK.md`                  |
+| Store shape / slices          | 1     | Decided — cart store    | `docs/state-management.md`      |
+| Catalog fetch approach        | 1     | Decided — fetch hook    | `docs/TASK.md`                  |
+| Context-vs-store rationale    | 4     | Open                    | `docs/context-api.md`           |
+| Cart persistence approach     | 5     | Open                    | `docs/state-management.md`      |
+| Unit testing strategy         | 7     | Open                    | `docs/README.md` → Vitest / RTL |
+| E2E scope, structure, network | 7     | Open                    | `docs/README.md` → Playwright   |
 
 ## File map
 
