@@ -1,11 +1,45 @@
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { useCartStore } from './store/cartStore';
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see docs/TASK.md, Feature 8).
-describe('App', () => {
-  it('renders the starting heading', () => {
-    render(<App />);
-    expect(screen.getByRole('heading', { name: /mini-shop/iu })).toBeInTheDocument();
+beforeEach(() => {
+  useCartStore.setState({ items: [] });
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: () => Promise.resolve([]),
+  } as Response);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('App routing and layout', () => {
+  it('renders header navigation, cart summary, and catalog page on /', async () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('navigation', { name: /main navigation/iu })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /cart summary: 0 items, \$0\.00/iu }),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /catalog/iu })).toBeInTheDocument();
+  });
+
+  it('renders cart page inside layout on /cart', () => {
+    render(
+      <MemoryRouter initialEntries={['/cart']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('navigation', { name: /main navigation/iu })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /shopping cart/iu })).toBeInTheDocument();
   });
 });
