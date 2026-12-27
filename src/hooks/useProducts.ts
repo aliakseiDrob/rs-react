@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isProductArray } from './guards';
+import { isProductArray } from '../types/guards';
 import type { Product } from '../types/index';
 
 const PRODUCTS_URL = 'https://fakestoreapi.com/products';
