@@ -112,16 +112,21 @@ update does.
 **Why:** render the products and let users add, remove, and change quantities while a cart summary
 shows item count and totals.
 
-- Replace the placeholder `src/App.tsx` with the app shell.
-- Add components under `src/components/` (e.g. product list/card, quantity controls, sticky cart
-  summary/flyout, header). Components read only the state they need via selectors; plain CSS only.
+- Install and wire React Router (`/` catalog, `/cart` cart) with a shared layout route: sticky
+  `Header` (navigation links + live cart summary `Cart (count) · $subtotal` linking to `/cart` +
+  placeholder theme slot) and `<Outlet />`.
+- Fetch products via `src/hooks/useProducts.ts` (raw `fetch`, `products`/`isLoading`/`error`, retry
+  and effect cleanup); pages in `src/pages/` (`CatalogPage`, `CartPage`), reusable UI in
+  `src/components/` (`ProductCard`, `CartItemRow`, `CartSummary`, ...). Plain CSS only; components
+  read only the state they need via selectors.
+- Loading skeleton/message while fetching; error banner with a Retry button on failure.
+- Replace the placeholder `src/App.tsx` with the router/app shell.
 - Update the smoke tests (`src/App.test.tsx`, `e2e/example.spec.ts`) that expect the placeholder
   heading.
-- Cart summary/flyout lives in the shared shell so it stays visible across pages.
 
-**Checkpoint 3:** manual pass via `pnpm dev` (add, remove, change quantity; count/total correct);
-component tests for those flows; you can explain why unrelated components do not re-render when the
-cart changes.
+**Checkpoint 3:** manual pass via `pnpm dev` (add, remove, change quantity; count/total correct;
+`/` ↔ `/cart` navigation keeps the layout and cart summary alive); component tests for those flows;
+you can explain why unrelated components do not re-render when the cart changes.
 
 ## Phase 4 — Theme via React Context
 
@@ -162,16 +167,15 @@ rationale drafted in your own words for `README.md` or `CHANGELOG.md`; logged.
 **Checkpoint 5:** add items → reload → cart intact; tests clear `localStorage` between runs;
 decision logged.
 
-## Phase 6 — Navigation (only if a router was chosen)
+## Phase 6 — Navigation verification (moved into Phase 3)
 
-**Why:** Feature 4 needs a place to navigate to and a shared layout so the cart summary stays
-visible across pages.
+**Status:** React Router integration was pulled forward into Phase 3 (see `CHANGELOG.md`); routes,
+shared layout and sticky Header with live cart summary are built there. This phase now only verifies
+navigation behavior.
 
-- Add routes/pages (`src/pages/`, `src/router/`) and a layout containing the header, theme toggle,
-  and cart summary/flyout. Cart state already lives in the store, so it survives route changes.
-
-**Checkpoint 6:** navigate away and back — summary persists; reload still persists; navigation tests
-pass; logged.
+**Checkpoint 6 (covered in Checkpoint 3):** navigate `/` ↔ `/cart` — the sticky Header cart
+summary, item count and totals persist across route changes; navigation tests pass. Reload
+persistence is verified after Phase 5.
 
 ## Phase 7 — Testing strategy and E2E
 
@@ -213,10 +217,12 @@ against the built app.
 | Decision                      | Phase | Status                  | Reading                         |
 | ----------------------------- | ----- | ----------------------- | ------------------------------- |
 | State library                 | 0     | Decided — Zustand       | `docs/state-management.md`      |
-| Routing (may be deferred)     | 0 / 6 | Decided — React Router  | `docs/router.md`                |
+| Routing (integrated in Ph. 3) | 0 / 3 | Decided — React Router  | `docs/router.md`                |
 | Product source                | 1     | Decided — FakeStore API | `docs/TASK.md`                  |
 | Store shape / slices          | 1     | Decided — cart store    | `docs/state-management.md`      |
 | Catalog fetch approach        | 1     | Decided — fetch hook    | `docs/TASK.md`                  |
+| Cart summary placement        | 3     | Decided — sticky Header | `docs/TASK.md`                  |
+| Hook location + loading/error | 3     | Decided — see CHANGELOG | `docs/README.md`                |
 | Context-vs-store rationale    | 4     | Open                    | `docs/context-api.md`           |
 | Cart persistence approach     | 5     | Open                    | `docs/state-management.md`      |
 | Unit testing strategy         | 7     | Open                    | `docs/README.md` → Vitest / RTL |

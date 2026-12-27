@@ -47,3 +47,39 @@
 - **Decision & justification:** Plain `fetch` inside a small custom hook (`useProducts()`) managing `products`, `isLoading`, and `error` — keeps the focus strictly on Zustand for client state without TanStack Query overhead early, while isolating network logic cleanly so unit and E2E tests can easily mock fetch or intercept network requests.
 - **Concepts explained:** Async/server state vs client state; custom hooks for isolating fetch logic; loading/error states; effect cleanup and StrictMode double-invocation in development.
 - **TODO:** Build `useProducts()` in Phase 3 (loading/error states and safe effect cleanup); define types in Phase 2; finalize E2E network stubbing in Phase 7.
+
+## 2026-12-26 — Cart summary placement chosen: shared-layout mini-cart flyout
+
+- **Did:** Recorded the UI architecture for the persistent cart summary; no UI code written yet.
+- **Options considered:** Toggleable mini-cart flyout/drawer in the shared layout (opened from the header cart badge showing live item count + subtotal) vs persistent sidebar vs summary panel rendered on every route. Criteria: visible on catalog and cart routes, stays mounted across route changes (Feature 4), does not permanently take catalog grid space, CSS simplicity. Reading: `docs/TASK.md` → Feature 4.
+- **Decision & justification:** Toggleable mini-cart flyout/drawer mounted in the shared Layout and triggered from the Header cart badge — keeps it alive across route changes (`/` ↔ `/cart`), satisfies Feature 4 without permanently eating screen space on the catalog grid, and keeps CSS simple.
+- **Concepts explained:** Shared layout routes keep components mounted across navigation; flyout open/closed state is ephemeral local UI state; cart contents/count/totals read from the store.
+- **TODO:** Build Layout, Header badge, mini-cart flyout, and pages in Phase 3.
+
+## 2026-12-26 — React Router integration moved into Phase 3
+
+- **Did:** Adjusted the phase sequence: React Router is now installed and wired in Phase 3 instead of Phase 6; no code written yet.
+- **Options considered:** Option A — integrate React Router now (`/` catalog, `/cart` cart, shared Layout route with Header, mini-cart flyout, and `<Outlet />`; Header uses `NavLink`/`Link`) vs Option B — build presentational UI first and add the router in Phase 6 (some rework later). Criteria: avoiding rework in `App.tsx`/`Header`, natural shared home for the persistent cart summary, test complexity now vs later, phase size. Reading: `docs/router.md`.
+- **Decision & justification:** Option A — avoids rewriting navigation state in `App.tsx` and `Header` later and gives the persistent cart summary a natural shared layout home right away.
+- **Concepts explained:** Declarative client-side routing (`BrowserRouter`, `Routes`, `Route`), layout routes with `<Outlet />`, `Link`/`NavLink`, and why a layout route stays mounted across navigation.
+- **TODO:** Install `react-router` and wire routes/layout in Phase 3; navigation verification moves from Phase 6 into the Phase 3 checkpoint.
+
+## 2026-12-26 — Catalog hook location and loading/error UX chosen
+
+- **Did:** Recorded folder structure and product-fetch UX: raw `fetch` inside `src/hooks/useProducts.ts` (no separate `src/api/` wrapper); pages under `src/pages/` (`CatalogPage`, `CartPage`); reusable pieces under `src/components/` with a placeholder slot in `Header` for the Phase 4 theme toggle; loading indicator/skeleton while loading and an error banner with a "Retry" button.
+- **Options considered:** Raw `fetch` in `src/hooks/useProducts.ts` vs a separate `src/api/products.ts` helper; pages in `src/pages/` vs `src/components/`; loading as text/spinner/skeleton; error as plain message vs banner + Retry. Criteria: simplicity for a single endpoint, easy mocking via fetch, reuse of UI pieces, folder structure matching the plan. Reading: `docs/TASK.md`; Vitest/RTL and Playwright Mock APIs links in `docs/README.md`.
+- **Decision & justification:** Raw `fetch` directly inside `src/hooks/useProducts.ts` — no extra API wrapper needed for a single endpoint and easy to test via fetch mocking; `src/pages/` for `CatalogPage`/`CartPage`, reusable UI in `src/components/`, placeholder theme slot in `Header`; skeleton/message while loading and an error banner with a "Retry" button.
+- **Concepts explained:** None new this step (effect cleanup, abort/ignore guard, retry flow and error handling come with Step 3.1).
+- **TODO:** Build `useProducts()` with loading/error, retry and effect cleanup plus its unit tests in Step 3.1.
+
+## 2026-12-26 — Cart summary simplified to sticky Header link
+
+- **Did:** Replaced the planned mini-cart flyout/drawer with a live cart summary directly in the sticky `Header` (`Cart (count) · $subtotal`, linking to `/cart`); Layout route, Header, router shell and placeholder pages built (no drawer/modal state).
+- **Options considered:** Toggleable mini-cart flyout/drawer mounted in the layout vs live summary in the sticky `Header` as a link to `/cart`. Criteria: cart summary with item count + totals visible across navigation (Feature 4), no extra modal/drawer state or CSS complexity. Reading: `docs/TASK.md` → Feature 4.
+- **Decision & justification:** Live sticky-header summary link — keeps the summary visible across all routes without extra modal state or CSS complexity.
+- **Concepts explained:** Layout routes keep the Header mounted across `/` ↔ `/cart`; cart store lives outside the route tree so count/subtotal persist across navigation; `selectTotalItems`/`selectSubtotal` selectors keep the Header subscription to primitives.
+- **TODO:** Update failing `src/App.test.tsx` smoke test (wrap in `MemoryRouter`, assert new shell); replace old `e2e/example.spec.ts` heading assertion later.
+
+## 2026-12-26 — Note: protected header restored in `src/main.tsx`
+
+`src/main.tsx` was rewritten while adding the router and the `AI-COACH-RULES` comment block was dropped; restored the block from the original copy so `pnpm verify:harness` passes again.
