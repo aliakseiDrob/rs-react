@@ -1,7 +1,7 @@
 import { Route, Routes } from 'react-router';
 import { Layout } from './components/main-layout/Layout';
 import { CatalogPage } from './pages/catalog-page/CatalogPage';
-import { CartPage } from './pages/CartPage';
+import { CartPage } from './pages/cart-page/CartPage';
 
 export function App() {
   return (
