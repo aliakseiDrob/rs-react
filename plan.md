@@ -214,20 +214,21 @@ against the built app.
 
 ## Decision-point tracker
 
-| Decision                      | Phase | Status                  | Reading                         |
-| ----------------------------- | ----- | ----------------------- | ------------------------------- |
-| State library                 | 0     | Decided — Zustand       | `docs/state-management.md`      |
-| Routing (integrated in Ph. 3) | 0 / 3 | Decided — React Router  | `docs/router.md`                |
-| Product source                | 1     | Decided — FakeStore API | `docs/TASK.md`                  |
-| Store shape / slices          | 1     | Decided — cart store    | `docs/state-management.md`      |
-| Catalog fetch approach        | 1     | Decided — fetch hook    | `docs/TASK.md`                  |
-| Cart summary placement        | 3     | Decided — sticky Header | `docs/TASK.md`                  |
-| Hook location + loading/error | 3     | Decided — see CHANGELOG | `docs/README.md`                |
-| Context-vs-store rationale    | 4     | Decided — see CHANGELOG | `docs/context-api.md`           |
-| Theme context shape + default | 4     | Decided — see CHANGELOG | `docs/context-api.md`           |
-| Cart persistence approach     | 5     | Open                    | `docs/state-management.md`      |
-| Unit testing strategy         | 7     | Open                    | `docs/README.md` → Vitest / RTL |
-| E2E scope, structure, network | 7     | Open                    | `docs/README.md` → Playwright   |
+| Decision                      | Phase | Status                                                       | Reading                         |
+| ----------------------------- | ----- | ------------------------------------------------------------ | ------------------------------- |
+| State library                 | 0     | Decided — Zustand                                            | `docs/state-management.md`      |
+| Routing (integrated in Ph. 3) | 0 / 3 | Decided — React Router                                       | `docs/router.md`                |
+| Product source                | 1     | Decided — FakeStore API                                      | `docs/TASK.md`                  |
+| Store shape / slices          | 1     | Decided — cart store                                         | `docs/state-management.md`      |
+| Catalog fetch approach        | 1     | Decided — fetch hook                                         | `docs/TASK.md`                  |
+| Cart summary placement        | 3     | Decided — sticky Header                                      | `docs/TASK.md`                  |
+| Hook location + loading/error | 3     | Decided — see CHANGELOG                                      | `docs/README.md`                |
+| Context-vs-store rationale    | 4     | Decided — see CHANGELOG                                      | `docs/context-api.md`           |
+| Theme context shape + default | 4     | Decided — see CHANGELOG                                      | `docs/context-api.md`           |
+| Cart persistence approach     | 5     | Decided — Zustand persist + merge guard (no version/migrate) | `docs/state-management.md`      |
+| Theme persistence             | 5     | Deferred by student                                          | `docs/TASK.md`                  |
+| Unit testing strategy         | 7     | Open                                                         | `docs/README.md` → Vitest / RTL |
+| E2E scope, structure, network | 7     | Open                                                         | `docs/README.md` → Playwright   |
 
 ## File map
 

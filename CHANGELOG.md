@@ -99,3 +99,27 @@
 - **Decision & justification:** "Theme state (light | dark) lives in React Context because it changes infrequently (only on explicit user toggle), has very few direct consumers (the header toggle button, while visual styling cascades cleanly via CSS custom properties on html[data-theme]), and does not require granular selectors. In contrast, shopping cart state lives in a Zustand store because it updates frequently (adding items, incrementing/decrementing quantities, removing rows) and is read by many components across routes (Header badge, individual ProductCard controls, CartItemRow, and CartSummary). Because React Context lacks built-in selector subscriptions and re-renders every consumer whenever the context value changes, keeping high-frequency cart updates in Zustand with primitive selectors prevents unnecessary re-renders across unrelated product cards."
 - **Concepts explained:** Context has no selective subscription (every consumer re-renders on a value change) vs Zustand selector subscriptions per component; theme styling cascades through the `data-theme` attribute and CSS custom properties.
 - **TODO:** Use the rationale for the Feature 6 write-up in `README.md` / `CHANGELOG.md`; implement Phase 4 theme in Context and theme tests.
+
+## 2026-12-27 — Cart persistence approach chosen: Zustand persist middleware
+
+- **Did:** Recorded the Phase 5 cart persistence design before implementation: Zustand `persist` middleware configured on `useCartStore` with a storage key (implemented as `'dr-shop'` via `CART_STORAGE_KEY`), `partialize: (state) => ({ items: state.items })`, `version: 1`, and a safe `migrate`/custom merge guard for malformed stored data.
+- **Options considered:** Option 1 — Zustand `persist` middleware configured on the store vs Option 2 — custom sync via a store subscription or custom hook writing to `localStorage`. Criteria: where sync logic lives, startup rehydration (avoiding an empty flash on reload), what gets persisted (items only), schema-change/malformed-data handling, test isolation (`localStorage.clear()` + store reset). Reading: `docs/state-management.md` → Zustand Path (Introduction, Tutorial, Testing) and Zustand docs → `persist` middleware.
+- **Decision & justification:** Option 1 — keeps persistence self-contained inside the store definition with zero extra React effects, rehydrates synchronously on store creation so `/cart` never flashes empty on reload, persists only `items` via `partialize` (excluding actions), handles schema changes via `version`/`migrate`, and is easily isolated in tests via `localStorage.clear()` + `useCartStore.setState({ items: [] })`.
+- **Concepts explained:** `persist` middleware options (`name`, `partialize`, `version`, `migrate`, `merge`), synchronous localStorage rehydration at store creation, test isolation with `localStorage.clear()`.
+- **TODO:** Wrap the store creator with `persist` + `partialize` + `version`/`migrate` and a malformed-data guard; add persistence tests (save, rehydrate, malformed data, version migration); clear `localStorage` between tests; verify add → reload keeps the cart; cover reload persistence in E2E later.
+
+## 2026-12-27 — Theme preference persistence deferred
+
+- **Did:** Recorded the Phase 5 decision on theme preference persistence: deferred — theme keeps its Phase 4 behavior (always starts `'light'` on reload).
+- **Options considered:** Persist theme preference alongside the cart (read initial theme from storage, write on toggle) vs keep Phase 4 default-light behavior; criteria: Feature 7 scope (cart only), extra storage code/tests in `ThemeProvider`, first-paint flicker handling. Reading: `docs/TASK.md` → Feature 5 / Feature 7.
+- **Decision & justification:** Deferred by student — Feature 7 strictly requires cart persistence; deferring theme storage avoids extra `localStorage` boilerplate, test coupling, and first-paint flicker handling in `ThemeProvider`. Revisit later if desired.
+- **Concepts explained:** Scope of Feature 7 vs optional UX polish.
+- **TODO:** None for this task; revisit only if time permits after core requirements are done.
+
+## 2026-12-27 — Cart persistence revised: no version/migrate
+
+- **Did:** Revised the Phase 5 persistence design after implementation review: keep Zustand `persist` middleware with `CART_STORAGE_KEY` (`'dr-shop'`), `partialize` for `items`, and the custom `merge` guard for malformed stored data; drop `version: 1` and `migrate` (Zustand's default version `0` stays, matching the current store code and persistence tests).
+- **Options considered:** (a) `version: 1` + `migrate` for future schema changes vs (b) no `version`/`migrate` now, relying on the custom `merge` validation guard; criteria: current requirements (single schema, no legacy stored carts), malformed-data handling, extra config/tests. Reading: Zustand `persist` middleware docs (`version`/`migrate`/`merge`); `docs/TASK.md` → Feature 7.
+- **Decision & justification:** Chose to drop `version: 1` + `migrate` and keep the merge-only guard — since this is a greenfield v1 app with no legacy schema to upgrade from, a single runtime merge guard is sufficient to validate persisted data and fall back safely without unnecessary migration boilerplate.
+- **Concepts explained:** Zustand `persist` defaults (`version: 0`), what `migrate` would cover (schema evolution) vs what `merge` covers (shape validation on every hydration).
+- **TODO:** Manual reload verification; cover reload persistence in E2E later.
