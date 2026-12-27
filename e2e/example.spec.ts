@@ -1,9 +1,14 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-// Smoke test — proves the Playwright setup works end-to-end against the built app.
-// Replace / expand with real user-journey specs as you build the app (see docs/TASK.md, Feature 9):
-// add to cart, change quantity, the cart persists across navigation and reload, toggle the theme.
-test('app loads and shows the starting heading', async ({ page }) => {
+test('app loads and shows the catalog heading', async ({ page }) => {
+  await page.route('https://fakestoreapi.com', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    });
+  });
+
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /mini-shop/iu })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /catalog/iu })).toBeVisible();
 });
