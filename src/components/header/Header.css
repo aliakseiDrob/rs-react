@@ -17,11 +17,6 @@
   gap: var(--space-lg);
 }
 
-.main-nav {
-  display: flex;
-  gap: var(--space-lg);
-}
-
 .nav-link {
   text-decoration: none;
   color: var(--color-text-secondary);
