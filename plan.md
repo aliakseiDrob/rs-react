@@ -227,8 +227,8 @@ against the built app.
 | Theme context shape + default | 4     | Decided — see CHANGELOG                                      | `docs/context-api.md`           |
 | Cart persistence approach     | 5     | Decided — Zustand persist + merge guard (no version/migrate) | `docs/state-management.md`      |
 | Theme persistence             | 5     | Deferred by student                                          | `docs/TASK.md`                  |
-| Unit testing strategy         | 7     | Open                                                         | `docs/README.md` → Vitest / RTL |
-| E2E scope, structure, network | 7     | Open                                                         | `docs/README.md` → Playwright   |
+| Unit testing strategy         | 7     | Decided — see CHANGELOG                                      | `docs/README.md` → Vitest / RTL |
+| E2E scope, structure, network | 7     | Decided — see CHANGELOG                                      | `docs/README.md` → Playwright   |
 
 ## File map
 

@@ -123,3 +123,23 @@
 - **Decision & justification:** Chose to drop `version: 1` + `migrate` and keep the merge-only guard — since this is a greenfield v1 app with no legacy schema to upgrade from, a single runtime merge guard is sufficient to validate persisted data and fall back safely without unnecessary migration boilerplate.
 - **Concepts explained:** Zustand `persist` defaults (`version: 0`), what `migrate` would cover (schema evolution) vs what `merge` covers (shape validation on every hydration).
 - **TODO:** Manual reload verification; cover reload persistence in E2E later.
+
+## 2026-12-27 - Unit testing strategy chosen
+
+- **Did:** Recorded the Phase 7 unit testing strategy after the unit/component tests were built.
+- **Options considered:** Store vs UI: test store actions, selectors, immutability, and persist fallbacks directly via `useCartStore.getState()`, and test UI interactions, routing, and `ThemeProvider` via RTL + `user-event`. Mocking and isolation: spy on `globalThis.fetch` (`vi.restoreAllMocks()` in `afterEach`) and reset `localStorage.clear()` + `dataset.theme` in `beforeEach` to keep tests deterministic at >95% coverage. Criteria: what to test directly in the store vs through components; how to test the theme context; how to mock product data. Reading: `docs/README.md` -> Vitest / React Testing Library links.
+- **Decision & justification:** Direct store tests for actions/selectors/immutability/persist fallbacks paired with RTL + `user-event` tests for UI interactions, routing, and `ThemeProvider` keep fast pure-logic coverage next to realistic user-centric component tests; `fetch` spies and `beforeEach` resets keep tests deterministic at >95% coverage.
+- **Concepts explained:** Testing pure store logic separately from component behavior; mocking `fetch` at the global boundary; resetting browser state (`localStorage`, `data-theme`) between tests.
+- **TODO:** Keep this pattern for new unit/component tests; optionally add `localStorage.clear()` to the remaining cart-touching test files.
+
+## 2026-12-27 - E2E scope, structure, isolation, and network handling chosen
+
+- **Did:** Recorded the Phase 7 E2E plan before writing the Playwright specs.
+- **Options considered:** Scope: one `e2e/shop.spec.ts` with 5 tests (catalog add-to-cart + live badge, cart quantity/remove/checkout, navigation persistence, reload persistence, theme toggle) vs separate specs/other groupings; criteria: Feature 9 journeys, cohesive coverage without duplicating unit-test edge cases. Structure: inline role-based locators + shared `e2e/fixtures/products.ts` helper vs Page Objects; criteria: accessible selectors, reuse across journeys, not over-engineering 5 tests. Isolation: rely on Playwright's default fresh BrowserContext per test (no `addInitScript`) vs explicitly clearing storage; criteria: parallel test isolation without wiping `localStorage` on `page.reload()`. Network: stub `**/products` via `page.route()` with a 2-item `Product` fixture vs hitting the real API; criteria: CI reliability, determinism, what the journey proves, exercising the real fetch/guard pipeline. Reading: Playwright links in `docs/README.md` (intro + Mock APIs).
+- **Decision & justification:**
+  - Scope: One `e2e/shop.spec.ts` with 5 tests — covers all Feature 9 user flows cohesively without duplicating unit-test edge cases.
+  - Structure: Inline role-based locators + shared `e2e/fixtures/products.ts` helper — enforces accessible selectors without over-engineering Page Objects for 5 tests.
+  - Isolation: Rely on Playwright's default fresh BrowserContext per test (no `addInitScript`) — keeps parallel tests isolated without wiping `localStorage` on `page.reload()`.
+  - Network: Stub `**/products` via `page.route()` with a 2-item `Product` fixture — eliminates external API flakiness in CI while testing the real fetch/guard pipeline.
+- **Concepts explained:** Playwright route interception and `route.fulfill` before navigation; per-test BrowserContext isolation; role-based locators over CSS selectors; testing against the built app via `webServer`.
+- **TODO:** Replace `e2e/example.spec.ts` with `e2e/shop.spec.ts`, add `e2e/fixtures/products.ts`, run `pnpm e2e` headlessly; later deploy and update PR.
