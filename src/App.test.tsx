@@ -5,6 +5,7 @@ import { App } from './App';
 import { useCartStore } from './store/cartStore';
 
 beforeEach(() => {
+  delete document.documentElement.dataset.theme;
   useCartStore.setState({ items: [] });
   vi.spyOn(globalThis, 'fetch').mockResolvedValue({
     ok: true,
@@ -14,6 +15,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  delete document.documentElement.dataset.theme;
   vi.restoreAllMocks();
 });
 
@@ -25,7 +27,7 @@ describe('App routing and layout', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('navigation', { name: /main navigation/iu })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /rsshop/iu })).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /cart summary: 0 items, \$0\.00/iu }),
     ).toBeInTheDocument();
@@ -39,7 +41,7 @@ describe('App routing and layout', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('navigation', { name: /main navigation/iu })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /rsshop/iu })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /shopping cart/iu })).toBeInTheDocument();
   });
 });

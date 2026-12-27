@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-
-import './CartPage.css';
-import { useCartStore } from '../../store/cartStore';
 import { CartItemRow } from '../../components/cart-item-row/CartItemRow';
 import { CartSummary } from '../../components/cart-summary/CartSummary';
+import { useCartStore } from '../../store/cartStore';
+import './CartPage.css';
 
 export function CartPage() {
   const items = useCartStore((state) => state.items);
@@ -18,9 +17,16 @@ export function CartPage() {
 
   return (
     <section aria-labelledby="cart-heading">
-      <h1 id="cart-heading" className="page-title">
-        Shopping Cart
-      </h1>
+      <div className="cart-page-header">
+        <h1 id="cart-heading" className="page-title">
+          Shopping Cart
+        </h1>
+        {items.length > 0 && (
+          <Link to="/" className="continue-shopping-link">
+            ← Back to Catalog
+          </Link>
+        )}
+      </div>
 
       {items.length === 0 ? (
         <div className="cart-empty-state">

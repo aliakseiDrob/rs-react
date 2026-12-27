@@ -11,7 +11,7 @@
 .product-image-wrap {
   height: 190px;
   padding: var(--space-lg);
-  background-color: #ffffff;
+  background-color: var(--color-image-bg);
   display: flex;
   align-items: center;
   justify-content: center;
