@@ -223,7 +223,8 @@ against the built app.
 | Catalog fetch approach        | 1     | Decided — fetch hook    | `docs/TASK.md`                  |
 | Cart summary placement        | 3     | Decided — sticky Header | `docs/TASK.md`                  |
 | Hook location + loading/error | 3     | Decided — see CHANGELOG | `docs/README.md`                |
-| Context-vs-store rationale    | 4     | Open                    | `docs/context-api.md`           |
+| Context-vs-store rationale    | 4     | Decided — see CHANGELOG | `docs/context-api.md`           |
+| Theme context shape + default | 4     | Decided — see CHANGELOG | `docs/context-api.md`           |
 | Cart persistence approach     | 5     | Open                    | `docs/state-management.md`      |
 | Unit testing strategy         | 7     | Open                    | `docs/README.md` → Vitest / RTL |
 | E2E scope, structure, network | 7     | Open                    | `docs/README.md` → Playwright   |

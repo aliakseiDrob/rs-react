@@ -83,3 +83,19 @@
 ## 2026-12-26 — Note: protected header restored in `src/main.tsx`
 
 `src/main.tsx` was rewritten while adding the router and the `AI-COACH-RULES` comment block was dropped; restored the block from the original copy so `pnpm verify:harness` passes again.
+
+## 2026-12-27 — Theme context shape and initial theme chosen
+
+- **Did:** Recorded the Phase 4 theme design before implementation: a single `ThemeContext` holding `{ theme, toggleTheme }` (`theme: 'light' | 'dark'`, `toggleTheme: () => void`), wrapped in a memoized context value (`useMemo`) and exposed via a custom `useTheme()` hook; initial theme defaults to `'light'` in Phase 4 with no `localStorage` yet.
+- **Options considered:** (1) Context shape — single context holding state + toggle vs splitting state and actions into separate contexts; criteria: number of consumers, update frequency, re-render cost, boilerplate. (2) Initial theme — default `'light'` vs `prefers-color-scheme` vs saved preference; criteria: first-load predictability/tests, avoiding premature persistence coupling before Phase 5. Reading: `docs/context-api.md` → createContext, Passing Data Deeply with Context, `use`.
+- **Decision & justification:** Single memoized context exposed via `useTheme()` — only the Header toggle button consumes it directly and theme switching is a rare user action, so splitting into two contexts adds unnecessary boilerplate without meaningful performance gains. Default `'light'` in Phase 4 — keeps initial behavior deterministic and predictable across tests and avoids premature `localStorage` coupling before Phase 5's persistence design.
+- **Concepts explained:** Context provider/consumer pattern, `useMemo` for the context value, custom hook with provider guard, `data-theme` attribute on `<html>` inside `useEffect`, dark/light CSS custom properties.
+- **TODO:** Build `ThemeProvider` + `useTheme()`, header toggle, dark-theme CSS variables, and theme context tests; swap hardcoded `#ffffff` image backgrounds to a CSS variable; revisit theme preference persistence in Phase 5.
+
+## 2026-12-27 — Feature 6 rationale: theme in Context vs cart in Zustand
+
+- **Did:** Recorded the written Context-vs-store rationale for Feature 6 in the student's own words; no code changes yet.
+- **Options considered:** The task fixes placement (theme in Context, cart in Zustand); the decision is the explanation, weighed against update frequency, number of consumers/readers, and selective subscriptions. Reading: `docs/context-api.md`, `docs/TASK.md` → Feature 6.
+- **Decision & justification:** "Theme state (light | dark) lives in React Context because it changes infrequently (only on explicit user toggle), has very few direct consumers (the header toggle button, while visual styling cascades cleanly via CSS custom properties on html[data-theme]), and does not require granular selectors. In contrast, shopping cart state lives in a Zustand store because it updates frequently (adding items, incrementing/decrementing quantities, removing rows) and is read by many components across routes (Header badge, individual ProductCard controls, CartItemRow, and CartSummary). Because React Context lacks built-in selector subscriptions and re-renders every consumer whenever the context value changes, keeping high-frequency cart updates in Zustand with primitive selectors prevents unnecessary re-renders across unrelated product cards."
+- **Concepts explained:** Context has no selective subscription (every consumer re-renders on a value change) vs Zustand selector subscriptions per component; theme styling cascades through the `data-theme` attribute and CSS custom properties.
+- **TODO:** Use the rationale for the Feature 6 write-up in `README.md` / `CHANGELOG.md`; implement Phase 4 theme in Context and theme tests.
