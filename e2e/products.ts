@@ -1,6 +1,9 @@
 import type { Page } from '@playwright/test';
 import type { Product } from '../src/types/index';
 
+const placeholderSvg =
+  "data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='100' height='100'%3E%3Crect width='100' height='100' fill='%23cbd5e1'/%3E%3C/svg%3E";
+
 export const mockProducts: Product[] = [
   {
     id: 1,
@@ -8,7 +11,7 @@ export const mockProducts: Product[] = [
     price: 50,
     description: 'Durable everyday backpack.',
     category: 'bags',
-    image: 'https://fakestoreapi.com',
+    image: placeholderSvg,
     rating: { rate: 4.5, count: 80 },
   },
   {
@@ -17,7 +20,7 @@ export const mockProducts: Product[] = [
     price: 25,
     description: 'Soft organic cotton tee.',
     category: 'clothing',
-    image: 'https://fakestoreapi.com',
+    image: placeholderSvg,
     rating: { rate: 4.2, count: 45 },
   },
 ];
